@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "http://localhost:5000/api/incident";
+import API_URL from "../config/api";
 
 export const createSOS = async (data: any) => {
   const response = await axios.post(
