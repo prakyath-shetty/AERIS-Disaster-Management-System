@@ -1,1 +1,0 @@
-{"version":3,"file":"roleMiddleware.d.ts","sourceRoot":"","sources":["roleMiddleware.ts"],"names":[],"mappings":"AAAA,OAAO,KAAI,EAAE,QAAQ,EAAE,YAAY,EAAE,MAAM,SAAS,CAAC;AACrD,OAAO,KAAI,EAAE,WAAW,EAAE,MAAM,qBAAqB,CAAC;AAEtD,eAAO,MAAM,SAAS,GACpB,GAAG,OAAO,MAAM,EAAE,MAGhB,KAAK,WAAW,EAChB,KAAK,QAAQ,EACb,MAAM,YAAY,mDAoBrB,CAAC"}
