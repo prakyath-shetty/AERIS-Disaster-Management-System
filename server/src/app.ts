@@ -15,4 +15,4 @@ app.get("/", (req, res) => {
 
 app.use("/api/incident", incidentRoutes);
 
-export default app;
+export default app
