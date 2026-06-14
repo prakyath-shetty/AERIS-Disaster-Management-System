@@ -4,13 +4,13 @@ export const loginAuthority = async (
   email: string,
   password: string
 ) => {
-  const response = await axios.post(
-    `${API_URL}/login`,
-    {
-      email,
-      password,
-    }
-  );
+const response = await axios.post(
+  `${API_URL}/auth/login`,
+  {
+    email,
+    password,
+  }
+);
 
   return response.data;
 };
@@ -22,7 +22,7 @@ export const getAuthorities =
 
     const response =
       await axios.get(
-        `${API_URL}/authorities`,
+        `${API_URL}/auth/authorities`,
         {
           headers: {
             Authorization:
@@ -41,7 +41,7 @@ export const deleteAuthority =
 
     const response =
       await axios.delete(
-        `${API_URL}/authorities/${id}`,
+        `${API_URL}/auth/authorities/${id}`,
         {
           headers: {
             Authorization:
@@ -59,7 +59,7 @@ export const deleteAuthority =
 
     const response =
       await axios.post(
-        `${API_URL}/register`,
+        `${API_URL}/auth/register`,
         data,
         {
           headers: {
