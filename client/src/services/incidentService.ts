@@ -3,10 +3,10 @@ import axios from "axios";
 import API_URL from "../config/api";
 
 export const createSOS = async (data: any) => {
-  const response = await axios.post(
-    `${API_URL}/sos`,
-    data
-  );
+const response = await axios.post(
+  `${API_URL}/incident/sos`,
+  data
+);
 
   return response.data;
 };
