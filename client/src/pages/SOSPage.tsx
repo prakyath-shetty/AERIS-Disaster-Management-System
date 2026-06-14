@@ -1,0 +1,99 @@
+import { useState } from "react";
+import { createSOS } from "../services/incidentService";
+
+const SOSPage = () => {
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  const [countdown, setCountdown] = useState<number | null>(null);
+
+  const handleSOS = async () => {
+    if (sending) return;
+
+    setSending(true);
+    setMessage("");
+    setCountdown(3);
+
+    let count = 3;
+
+    const timer = setInterval(() => {
+      count--;
+
+      if (count > 0) {
+        setCountdown(count);
+      } else {
+        clearInterval(timer);
+
+        navigator.geolocation.getCurrentPosition(
+          async (position) => {
+            try {
+              const data = {
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude,
+                disasterType: "other",
+                description: "Emergency SOS Triggered",
+                source: "app",
+              };
+
+              await createSOS(data);
+
+              setMessage("🚨 SOS Sent Successfully");
+            } catch (error) {
+              console.error(error);
+              setMessage("❌ Failed To Send SOS");
+            }
+
+            setSending(false);
+            setCountdown(null);
+          },
+          () => {
+            setMessage("❌ Location Permission Denied");
+            setSending(false);
+            setCountdown(null);
+          }
+        );
+      }
+    }, 1000);
+  };
+
+  return (
+    <div
+      style={{
+        height: "100vh",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        flexDirection: "column",
+        background: "#0b1020",
+      }}
+    >
+      <button
+        onClick={handleSOS}
+        style={{
+          width: "220px",
+          height: "220px",
+          borderRadius: "50%",
+          fontSize: "48px",
+          background: sending ? "#ff6600" : "red",
+          color: "white",
+          border: "none",
+          cursor: "pointer",
+          transition: "all 0.3s ease",
+          boxShadow: "0 0 40px rgba(255,0,0,0.5)",
+        }}
+      >
+        {countdown ? countdown : "SOS"}
+      </button>
+
+      <h2
+        style={{
+          marginTop: "30px",
+          color: "white",
+        }}
+      >
+        {message}
+      </h2>
+    </div>
+  );
+};
+
+export default SOSPage;
