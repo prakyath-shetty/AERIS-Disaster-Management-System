@@ -32,7 +32,7 @@ function App() {
   }
 />
         <Route
-        path="/admin/login"
+        path="/admin-login"
         element={<AdminLogin />}
 />
       </Routes>
