@@ -77,14 +77,14 @@ if (!user) {
 
 console.log("Password from request:", password);
 
-const hash = (user as any)["password"];
-
-console.log("HASH VALUE:", hash);
+console.log("Password from DB:", user.password);
 
 const isMatch = await bcrypt.compare(
   password,
-  hash
+  user.password
 );
+
+console.log("Password match:", isMatch);
 
     if (!isMatch) {
       return res.status(400).json({
@@ -92,16 +92,11 @@ const isMatch = await bcrypt.compare(
         message: "Invalid Credentials",
       });
     }
-console.log("Password match:", isMatch);
 
 
 
-console.log(
-  "Password from DB:",
-  (user as any)["password"]
-);
 
-console.log("Password from DB:", user?.password);
+
 
 
 
