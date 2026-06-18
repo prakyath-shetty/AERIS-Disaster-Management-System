@@ -72,7 +72,7 @@ export const loginAuthority = async (
         message: "Invalid Credentials",
       });
     }
-const hash = (user as any)._doc?.password;
+
 console.log("FULL USER JSON:", JSON.stringify(user));
 
 console.log(
@@ -95,22 +95,24 @@ if (user) {
     (user as any).toObject()
   );
 }
+const hash = obj['"password"'];
 
-    console.log("HASH FROM _DOC:", hash);
+console.log("HASH:", hash);
 
-    if (!hash) {
-      return res.status(500).json({
-        success: false,
-        message: "Hash missing",
-      });
-    }
+if (!hash) {
+  return res.status(500).json({
+    success: false,
+    message: "Hash missing",
+  });
+}
 
-    const isMatch = await bcrypt.compare(
-      password,
-      hash
-    );
+const isMatch = await bcrypt.compare(
+  password,
+  hash
+);
 
-    console.log("Password match:", isMatch);
+console.log("Password match:", isMatch);
+
 
     if (!isMatch) {
       return res.status(400).json({
