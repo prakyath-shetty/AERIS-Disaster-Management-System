@@ -52,13 +52,14 @@ export const registerAuthority = async (
   }
 };
 export const loginAuthority = async (
+  
   req: Request,
   res: Response
 ) => {
   try {
     const { email, password } = req.body;
 
-
+console.log("🔥 NEW LOGIN CODE RUNNING 🔥");
 console.log("Email received:", email);
 const user = await User.findOne({
   email: email.trim().toLowerCase(),
