@@ -93,15 +93,12 @@ return (
 
     <button
   onClick={handleSOS}
-  disabled={!locationEnabled}
         style={{
           width: "220px",
           height: "220px",
           borderRadius: "50%",
           fontSize: "48px",
           background: !locationEnabled
-  ? "#666"
-  : sending
   ? "#ff6600"
   : "red",
           color: "white",
