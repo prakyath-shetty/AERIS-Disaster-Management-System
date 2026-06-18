@@ -66,7 +66,9 @@ console.log("All users:", allUsers);
 
 const user = await User.findOne({
   email: email.trim().toLowerCase(),
-});
+}).lean();
+console.log("User object:", user);
+console.log("User keys:", Object.keys(user?.toObject() || {}));
 
 console.log("User found:", !!user);
 
