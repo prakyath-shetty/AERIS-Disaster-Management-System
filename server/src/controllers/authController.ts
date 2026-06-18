@@ -61,6 +61,8 @@ export const loginAuthority = async (
     const user = await User.findOne({
       email,
     });
+    console.log("Login email:", email);
+console.log("User found:", !!user);
 
     if (!user) {
       return res.status(400).json({
@@ -73,6 +75,7 @@ export const loginAuthority = async (
       password,
       user.password
     );
+    console.log("Password match:", isMatch);
 
     if (!isMatch) {
       return res.status(400).json({
