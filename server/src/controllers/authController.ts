@@ -84,7 +84,8 @@ console.log("User found:", !!user);
         message: "Invalid Credentials",
       });
     }
-
+console.log("Password from request:", password);
+console.log("Password from DB:", user.password);
     const isMatch = await bcrypt.compare(
       password,
       user.password
