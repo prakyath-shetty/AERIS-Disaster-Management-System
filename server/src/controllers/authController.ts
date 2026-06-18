@@ -58,11 +58,8 @@ export const loginAuthority = async (
   try {
     const { email, password } = req.body;
 
-   console.log("Email received:", email);
 
-const allUsers = await User.find();
-
-console.log("All users:", allUsers);
+console.log("Email received:", email);
 
 const user = await User.findOne({
   email: email.trim().toLowerCase(),
@@ -78,26 +75,15 @@ if (!user) {
 }
 
 console.log("Password from request:", password);
-console.log("Password from DB:", user.password);
+
+const hash = (user as any)["password"];
+
+console.log("HASH VALUE:", hash);
 
 const isMatch = await bcrypt.compare(
   password,
-  user.password
+  hash
 );
-
-console.log("Password match:", isMatch);
-
-if (!user) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid Credentials",
-      });
-    }
-console.log("Password from request:", password);
-console.log("Password from DB:", user.password);
-    
-
-    console.log("Password match:", isMatch);
 
     if (!isMatch) {
       return res.status(400).json({
@@ -105,6 +91,21 @@ console.log("Password from DB:", user.password);
         message: "Invalid Credentials",
       });
     }
+console.log("Password match:", isMatch);
+
+
+
+
+
+
+
+console.log("USER OBJECT:", user);
+
+
+
+console.log("Password from request:", password);
+
+
 
     const token = jwt.sign(
       {
