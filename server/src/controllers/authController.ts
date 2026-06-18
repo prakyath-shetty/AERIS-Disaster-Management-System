@@ -69,20 +69,25 @@ const user = await User.findOne({
 }).lean();
 
 console.log("USER OBJECT:", user);
-console.log("USER PASSWORD:", user?.password);
-console.log("User keys:", Object.keys(user?.toObject() || {}));
 
-console.log("User found:", !!user);
-
-console.log("User found:", !!user);
-
-if (user) {
-  console.log("DB email:", user.email);
+if (!user) {
+  return res.status(400).json({
+    success: false,
+    message: "Invalid Credentials",
+  });
 }
-    console.log("Login email:", email);
-console.log("User found:", !!user);
 
-    if (!user) {
+console.log("Password from request:", password);
+console.log("Password from DB:", user.password);
+
+const isMatch = await bcrypt.compare(
+  password,
+  user.password
+);
+
+console.log("Password match:", isMatch);
+
+if (!user) {
       return res.status(400).json({
         success: false,
         message: "Invalid Credentials",
@@ -91,10 +96,7 @@ console.log("User found:", !!user);
 console.log("Password from request:", password);
 console.log("Password from DB:", user.password);
     
-const isMatch = await bcrypt.compare(
-      password,
-      user.password
-    );
+
     console.log("Password match:", isMatch);
 
     if (!isMatch) {
