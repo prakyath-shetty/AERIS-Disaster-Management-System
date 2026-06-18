@@ -57,13 +57,16 @@ export const loginAuthority = async (
 ) => {
   try {
     const { email, password } = req.body;
-
+console.log("Email received:", email);
     const user = await User.findOne({
       email,
     });
+    
     console.log("Login email:", email);
 console.log("User found:", !!user);
-
+if (user) {
+  console.log("Stored hash:", user.password);
+}
     if (!user) {
       return res.status(400).json({
         success: false,
@@ -113,6 +116,7 @@ console.log("User found:", !!user);
       message: "Login Failed",
     });
   }
+
 };
 export const getAuthorities = async (
   req: Request,
