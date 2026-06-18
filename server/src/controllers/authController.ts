@@ -72,8 +72,19 @@ export const loginAuthority = async (
         message: "Invalid Credentials",
       });
     }
+const hash = (user as any)._doc?.password;
+console.log("FULL USER JSON:", JSON.stringify(user));
 
-    const hash = (user as any)._doc?.password;
+console.log(
+  "FULL USER OBJECT:",
+  JSON.stringify(user, null, 2)
+);
+if (user) {
+  console.log(
+    "USER TO OBJECT:",
+    (user as any).toObject()
+  );
+}
 
     console.log("HASH FROM _DOC:", hash);
 
