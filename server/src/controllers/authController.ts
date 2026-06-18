@@ -87,11 +87,13 @@ if (!user.password) {
 
 console.log("Password from request:", password);
 
-console.log("Password from DB:", user.password);
+const hash = (user as any)._doc.password;
+
+console.log("HASH FROM _DOC:", hash);
 
 const isMatch = await bcrypt.compare(
   password,
-  user.password
+  hash
 );
 
 console.log("Password match:", isMatch);
