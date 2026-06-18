@@ -58,7 +58,7 @@ export const loginAuthority = async (
 ) => {
   try {
     const { email, password } = req.body;
-
+console.log("🔥 PRAKYATH TEST 123 🔥");
 console.log("🔥 NEW LOGIN CODE RUNNING 🔥");
 console.log("Email received:", email);
 const user = await User.findOne({
