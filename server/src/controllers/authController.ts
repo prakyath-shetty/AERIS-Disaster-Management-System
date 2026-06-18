@@ -60,18 +60,24 @@ export const loginAuthority = async (
 
 
 console.log("Email received:", email);
-
 const user = await User.findOne({
   email: email.trim().toLowerCase(),
 });
 
-
 console.log("USER OBJECT:", user);
+console.log("USER PASSWORD FIELD:", user?.password);
 
 if (!user) {
   return res.status(400).json({
     success: false,
     message: "Invalid Credentials",
+  });
+}
+if (!user.password) {
+  console.log("PASSWORD FIELD MISSING");
+  return res.status(500).json({
+    success: false,
+    message: "Password field missing",
   });
 }
 
