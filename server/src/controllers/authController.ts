@@ -63,7 +63,8 @@ console.log("Email received:", email);
 
 const user = await User.findOne({
   email: email.trim().toLowerCase(),
-}).lean();
+});
+
 
 console.log("USER OBJECT:", user);
 
@@ -95,15 +96,17 @@ console.log("Password match:", isMatch);
 
 
 
+console.log(
+  "Password from DB:",
+  (user as any)["password"]
+);
+
+console.log("Password from DB:", user?.password);
 
 
 
 
-console.log("USER OBJECT:", user);
 
-
-
-console.log("Password from request:", password);
 
 
 
