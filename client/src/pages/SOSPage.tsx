@@ -1,11 +1,22 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { createSOS } from "../services/incidentService";
 
 const SOSPage = () => {
   const [message, setMessage] = useState("");
+  const [locationEnabled, setLocationEnabled] =
+  useState(false);
   const [sending, setSending] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
-
+useEffect(() => {
+  navigator.geolocation.getCurrentPosition(
+    () => {
+      setLocationEnabled(true);
+    },
+    () => {
+      setLocationEnabled(false);
+    }
+  );
+}, []);
   const handleSOS = async () => {
     if (sending) return;
 
@@ -55,25 +66,44 @@ const SOSPage = () => {
     }, 1000);
   };
 
-  return (
-    <div
+return (
+  <div
+    style={{
+      height: "100vh",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      flexDirection: "column",
+      background: "#0b1020",
+    }}
+  >
+
+    <h3
       style={{
-        height: "100vh",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        flexDirection: "column",
-        background: "#0b1020",
+        color: locationEnabled
+          ? "#00ff88"
+          : "#ff4444",
+        marginBottom: "20px",
       }}
     >
-      <button
-        onClick={handleSOS}
+      {locationEnabled
+        ? "✅ Location Enabled"
+        : "⚠️ Location Permission Required"}
+    </h3>
+
+    <button
+  onClick={handleSOS}
+  disabled={!locationEnabled}
         style={{
           width: "220px",
           height: "220px",
           borderRadius: "50%",
           fontSize: "48px",
-          background: sending ? "#ff6600" : "red",
+          background: !locationEnabled
+  ? "#666"
+  : sending
+  ? "#ff6600"
+  : "red",
           color: "white",
           border: "none",
           cursor: "pointer",
