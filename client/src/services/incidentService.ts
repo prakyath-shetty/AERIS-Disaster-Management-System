@@ -11,7 +11,9 @@ const response = await axios.post(
   return response.data;
 };
 export const getIncidents = async () => {
-  const response = await axios.get(API_URL);
+  const response = await axios.get(
+    `${API_URL}/incident`
+  );
 
   return response.data;
 };
