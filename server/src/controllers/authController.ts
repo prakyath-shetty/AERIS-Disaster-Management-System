@@ -79,6 +79,16 @@ console.log(
   "FULL USER OBJECT:",
   JSON.stringify(user, null, 2)
 );
+console.log(
+  "ALL KEYS:",
+  Object.keys((user as any).toObject())
+);
+const obj = (user as any).toObject();
+
+console.log(
+  "WEIRD PASSWORD:",
+  obj['"password"']
+);
 if (user) {
   console.log(
     "USER TO OBJECT:",
