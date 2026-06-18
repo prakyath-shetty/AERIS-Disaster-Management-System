@@ -52,51 +52,44 @@ export const registerAuthority = async (
   }
 };
 export const loginAuthority = async (
-  
   req: Request,
   res: Response
 ) => {
   try {
     const { email, password } = req.body;
-console.log("🔥 PRAKYATH TEST 123 🔥");
-console.log("🔥 NEW LOGIN CODE RUNNING 🔥");
-console.log("Email received:", email);
-const user = await User.findOne({
-  email: email.trim().toLowerCase(),
-}).select("+password");
-console.log("USER TYPE:", typeof user);
-console.log("USER KEYS:", Object.keys(user as any));
-console.log("USER GET PASSWORD:", user?.get?.("password"));
-console.log("PASSWORD:", user?.password);
-console.log("USER OBJECT:", user);
-console.log("USER PASSWORD FIELD:", user?.password);
 
-if (!user) {
-  return res.status(400).json({
-    success: false,
-    message: "Invalid Credentials",
-  });
-}
-if (!user.password) {
-  console.log("PASSWORD FIELD MISSING");
-  return res.status(500).json({
-    success: false,
-    message: "Password field missing",
-  });
-}
+    console.log("🔥 PRAKYATH TEST 123 🔥");
 
-console.log("Password from request:", password);
+    const user = await User.findOne({
+      email: email.trim().toLowerCase(),
+    });
 
-const hash = (user as any)._doc.password;
+    console.log("USER OBJECT:", user);
 
-console.log("HASH FROM _DOC:", hash);
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Credentials",
+      });
+    }
 
-const isMatch = await bcrypt.compare(
-  password,
-  hash
-);
+    const hash = (user as any)._doc?.password;
 
-console.log("Password match:", isMatch);
+    console.log("HASH FROM _DOC:", hash);
+
+    if (!hash) {
+      return res.status(500).json({
+        success: false,
+        message: "Hash missing",
+      });
+    }
+
+    const isMatch = await bcrypt.compare(
+      password,
+      hash
+    );
+
+    console.log("Password match:", isMatch);
 
     if (!isMatch) {
       return res.status(400).json({
@@ -104,18 +97,6 @@ console.log("Password match:", isMatch);
         message: "Invalid Credentials",
       });
     }
-
-
-
-
-
-
-
-
-
-
-
-
 
     const token = jwt.sign(
       {
@@ -146,7 +127,6 @@ console.log("Password match:", isMatch);
       message: "Login Failed",
     });
   }
-  
 };
 export const getAuthorities = async (
   req: Request,
