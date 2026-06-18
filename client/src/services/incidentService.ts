@@ -26,8 +26,8 @@ export const updateIncidentStatus = async (
   const token =
     localStorage.getItem("token");
 
-  const response = await axios.patch(
-    `${API_URL}/${id}/status`,
+const response = await axios.patch(
+  `${API_URL}/incident/${id}/status`,
     {
       status,
       authorityNote,
