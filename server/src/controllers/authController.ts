@@ -67,7 +67,9 @@ console.log("All users:", allUsers);
 const user = await User.findOne({
   email: email.trim().toLowerCase(),
 }).lean();
-console.log("User object:", user);
+
+console.log("USER OBJECT:", user);
+console.log("USER PASSWORD:", user?.password);
 console.log("User keys:", Object.keys(user?.toObject() || {}));
 
 console.log("User found:", !!user);
@@ -88,7 +90,8 @@ console.log("User found:", !!user);
     }
 console.log("Password from request:", password);
 console.log("Password from DB:", user.password);
-    const isMatch = await bcrypt.compare(
+    
+const isMatch = await bcrypt.compare(
       password,
       user.password
     );
