@@ -60,9 +60,15 @@ export const loginAuthority = async (
 
    console.log("Email received:", email);
 
+const allUsers = await User.find();
+
+console.log("All users:", allUsers);
+
 const user = await User.findOne({
   email: email.trim().toLowerCase(),
 });
+
+console.log("User found:", !!user);
 
 console.log("User found:", !!user);
 
