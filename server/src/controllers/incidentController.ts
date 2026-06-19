@@ -18,12 +18,27 @@ export const createSOS = async (
 let locationName = "";
 
 try {
-  const geoResponse = await axios.get(
-    `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
-  );
+const geoResponse = await axios.get(
+  "https://nominatim.openstreetmap.org/reverse",
+  {
+    params: {
+      format: "json",
+      lat: latitude,
+      lon: longitude,
+    },
+    headers: {
+      "User-Agent": "AERIS Disaster Management System",
+    },
+  }
+);
 
-  locationName =
-    geoResponse.data.display_name || "";
+locationName =
+  geoResponse.data.display_name || "";
+
+console.log(
+  "Location Found:",
+  locationName
+);
 } catch (error) {
   console.error(
     "Reverse Geocoding Failed:",
