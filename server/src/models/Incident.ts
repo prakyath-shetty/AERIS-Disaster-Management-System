@@ -53,6 +53,7 @@ const IncidentSchema = new Schema<IIncident>(
 
     locationName: {
       type: String,
+      default: "",
     },
 
     source: {

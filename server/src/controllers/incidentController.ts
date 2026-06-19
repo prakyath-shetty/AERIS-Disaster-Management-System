@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import Incident from "../models/Incident.js";
 import User from "../models/User.js";
 import type{ AuthRequest } from "../middleware/authMiddleware.js";
+import axios from "axios";
 export const createSOS = async (
   req: Request,
   res: Response
@@ -14,11 +15,26 @@ export const createSOS = async (
       description,
       source,
     } = req.body;
+let locationName = "";
 
+try {
+  const geoResponse = await axios.get(
+    `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
+  );
+
+  locationName =
+    geoResponse.data.display_name || "";
+} catch (error) {
+  console.error(
+    "Reverse Geocoding Failed:",
+    error
+  );
+}
     const incident = await Incident.create({
       incidentId: `AERIS-${Date.now()}`,
       latitude,
       longitude,
+       locationName,
       disasterType,
       description,
       source: source || "app",
