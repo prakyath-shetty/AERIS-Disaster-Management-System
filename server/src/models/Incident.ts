@@ -5,7 +5,7 @@ export interface IIncident extends Document {
 
   latitude: number;
   longitude: number;
-
+reportCount?: number;
   locationName?: string;
 
   source: "app" | "sms" | "offline";
@@ -31,6 +31,10 @@ updatedBy?: string;
 authorityNote?: string;
 
 description?: string;
+recommendedResources?: string[];
+nearestResources?: any[];
+verification?: any;
+aiSummary?: string;
 }
 
 const IncidentSchema = new Schema<IIncident>(
@@ -79,7 +83,10 @@ const IncidentSchema = new Schema<IIncident>(
       enum: ["low", "medium", "high", "critical"],
       default: "medium",
     },
-
+     reportCount: {
+  type: Number,
+  default: 1,
+},
     status: {
       type: String,
       enum: [
@@ -107,6 +114,24 @@ authorityNote: {
     description: {
       type: String,
     },
+    recommendedResources: {
+  type: [String],
+  default: [],
+},
+nearestResources: {
+  type: Array,
+  default: [],
+},
+
+verification: {
+  type: Object,
+  default: {},
+},
+aiSummary: {
+  type: String,
+  default: "",
+},
+
   },
   {
     timestamps: true,

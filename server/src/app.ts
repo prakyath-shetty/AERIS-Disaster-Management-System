@@ -8,6 +8,8 @@ app.use(cors());
 app.use(express.json());
 app.use("/api/incident", incidentRoutes);
 app.use("/api/auth", authRoutes);
+import smsRoutes from "./routes/smsRoutes.js";
+app.use("/api/sms", smsRoutes);
 
 app.get("/", (req, res) => {
   res.send("AERIS Backend Running 🚀");

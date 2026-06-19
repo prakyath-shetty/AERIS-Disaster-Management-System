@@ -3,6 +3,16 @@ import Incident from "../models/Incident.js";
 import User from "../models/User.js";
 import type{ AuthRequest } from "../middleware/authMiddleware.js";
 import axios from "axios";
+
+
+import { findNearestResources }
+from "../services/nearestResource.js";
+
+import { findDuplicateIncident }
+from "../services/duplicateDetector.js";
+
+import { analyzeIncident }
+from "../services/ollamaService.js";
 export const createSOS = async (
   req: Request,
   res: Response
@@ -15,6 +25,26 @@ export const createSOS = async (
       description,
       source,
     } = req.body;
+    const duplicate =
+  await findDuplicateIncident(
+    latitude,
+    longitude,
+    disasterType
+  );
+if (duplicate) {
+
+  duplicate.reportCount =
+    (duplicate.reportCount || 1) + 1;
+
+  await duplicate.save();
+
+  return res.status(200).json({
+    success: true,
+    duplicate: true,
+    message: "Existing incident updated",
+    data: duplicate,
+  });
+}
 let locationName = "";
 
 try {
@@ -44,7 +74,42 @@ console.log(
     "Reverse Geocoding Failed:",
     error
   );
-}
+}const rawAI =
+  await analyzeIncident(description);
+
+console.log("RAW AI:", rawAI);
+
+const cleanedAI = rawAI
+  .replace(/```json/g, "")
+  .replace(/```/g, "")
+  .trim();
+
+console.log("CLEANED AI:", cleanedAI);
+
+const aiResult =
+  JSON.parse(cleanedAI);
+
+const severity =
+  aiResult.severity?.toLowerCase() ||
+  "medium";
+
+const verification = {
+  verified: aiResult.verified,
+  confidence: aiResult.confidence,
+  reason: "AI Analysis",
+};
+
+const aiSummary =
+  aiResult.summary;
+
+const recommendedResources =
+  (aiResult.recommendedResources || [])
+    .map((resource: any) =>
+      typeof resource === "string"
+        ? resource
+        : resource.type
+    );
+  const nearestResources: any[] = [];
     const incident = await Incident.create({
       incidentId: `AERIS-${Date.now()}`,
       latitude,
@@ -52,6 +117,12 @@ console.log(
        locationName,
       disasterType,
       description,
+      severity,
+      aiSummary,
+      recommendedResources,
+      nearestResources,
+      verification,
+      
       source: source || "app",
     });
 
@@ -84,13 +155,13 @@ export const getIncidents = async (
       data: incidents,
     });
   } catch (error) {
-    console.error(error);
+  console.log(error);
 
-    res.status(500).json({
-      success: false,
-      message: "Failed to fetch incidents",
-    });
-  }
+  res.status(500).json({
+    success: false,
+    message: "Failed to create SOS",
+  });
+}
 };
 export const updateIncidentStatus = async (
   req: AuthRequest,
