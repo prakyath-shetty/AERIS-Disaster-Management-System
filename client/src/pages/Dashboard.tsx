@@ -489,7 +489,14 @@ const IncidentCard = ({
         }}>
           <MetaItem icon="👤" label="Assigned To" value={incident.assignedTo || "Unassigned"} muted={!incident.assignedTo} />
           <MetaItem icon="✏️" label="Updated By" value={incident.updatedBy || "Unknown"} muted={!incident.updatedBy} />
-          <MetaItem icon="📍" label="Coordinates" value={`${incident.latitude.toFixed(5)}, ${incident.longitude.toFixed(5)}`} mono />
+          <MetaItem
+  icon="📍"
+  label="Location"
+  value={
+    incident.locationName ||
+    `${incident.latitude.toFixed(5)}, ${incident.longitude.toFixed(5)}`
+  }
+/>
           <MetaItem icon="🕒" label="Reported" value={new Date(incident.createdAt).toLocaleString()} />
         </div>
 
