@@ -479,6 +479,115 @@ const IncidentCard = ({
         <p style={{ fontSize: 13, color: "#94A3B8", lineHeight: 1.6, marginBottom: 16 }}>
           {incident.description}
         </p>
+        {/* 🤖 AI Summary */}
+{incident.aiSummary && (
+  <div
+    style={{
+      marginBottom: "12px",
+      padding: "12px",
+      background: "#0F172A",
+      borderRadius: "10px",
+      border: "1px solid #334155",
+    }}
+  >
+    <strong
+      style={{
+        color: "#60A5FA",
+      }}
+    >
+      🤖 AI Summary
+    </strong>
+
+    <p
+      style={{
+        marginTop: "8px",
+        color: "#CBD5E1",
+        whiteSpace: "pre-line",
+      }}
+    >
+      {incident.aiSummary}
+    </p>
+  </div>
+)}{incident.verification && (
+  <div
+    style={{
+      marginBottom: "12px",
+      padding: "8px",
+      borderRadius: "8px",
+      background:
+        incident.verification.verified
+          ? "#14532D"
+          : "#7F1D1D",
+      color: "white",
+    }}
+  >
+    🤖 Verification:
+    {" "}
+    {incident.verification.verified
+      ? "Verified"
+      : "Suspicious"}
+    {" "}
+    ({incident.verification.confidence}%)
+  </div>
+)}
+        {incident.reportCount && (
+  <div
+    style={{
+      marginBottom: "12px",
+      padding: "8px",
+      background: "#7C2D12",
+      borderRadius: "8px",
+      color: "white",
+      fontWeight: "bold",
+    }}
+  >
+    👥 Reports Received: {incident.reportCount}
+  </div>
+)}
+        {/* 🤖 AI Recommended Resources */}
+{incident.recommendedResources?.length > 0 && (
+  <div
+    style={{
+      marginBottom: 16,
+      padding: "12px",
+      background: "#1E293B",
+      borderRadius: "10px",
+      border: "1px solid #334155",
+    }}
+  >
+    <strong
+      style={{
+        color: "#60A5FA",
+      }}
+    >
+      🤖 AI Recommended Resources
+    </strong>
+
+    <ul
+  style={{
+    marginTop: "8px",
+    paddingLeft: "20px",
+    textAlign: "left",
+  }}
+>
+      {incident.recommendedResources.map(
+        (
+          resource: string,
+          index: number
+        ) => (
+          <li
+  key={index}
+  style={{
+    marginBottom: "6px",
+  }}
+>
+            {resource}
+          </li>
+        )
+      )}
+    </ul>
+  </div>
+)}
 
         {/* Meta grid */}
         <div style={{
@@ -570,6 +679,9 @@ const MetaItem = ({ icon, label, value, muted, mono }: {
 ───────────────────────────────────────────── */
 const Dashboard = () => {
   const [incidents, setIncidents] = useState<any[]>([]);
+  const [hotspots, setHotspots] =
+  useState<any[]>([]);
+  
   const [notes, setNotes] = useState<{ [key: string]: string }>({});
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const navigate = useNavigate();
@@ -590,6 +702,7 @@ const Dashboard = () => {
     try {
       const response = await getIncidents();
       setIncidents(response.data);
+      detectHotspots(response.data);
     } catch (error) {
       console.error(error);
     }
@@ -607,7 +720,33 @@ const Dashboard = () => {
   const filtered = filterStatus === "all"
     ? incidents
     : incidents.filter((i) => i.status === filterStatus);
+const detectHotspots = (incidents: any[]) => {
+  const grouped: any = {};
 
+  incidents.forEach((incident) => {
+    const key =
+      `${incident.latitude.toFixed(2)}-${incident.longitude.toFixed(2)}`;
+
+    if (!grouped[key]) {
+      grouped[key] = {
+        count: 0,
+        location:
+  incident.locationName &&
+  incident.locationName !== "Location Unknown"
+    ? incident.locationName
+    : `${incident.latitude}, ${incident.longitude}`
+      };
+    }
+
+    grouped[key].count++;
+  });
+
+  const result = Object.values(grouped).filter(
+    (spot: any) => spot.count >= 2
+  );
+
+  setHotspots(result);
+};
   return (
     <>
       <GlobalStyles />
@@ -664,7 +803,39 @@ const Dashboard = () => {
           <div className="map-container" style={{ marginBottom: 28, height: 340 }}>
             <IncidentMap incidents={incidents} />
           </div>
+          
+{/* AI Hotspot Detection */}
+<h2
+  style={{
+    color: "#ff4444",
+    marginBottom: "12px",
+  }}
+>
+  🚨 AI Hotspot Detection
+</h2>
 
+{hotspots.map((spot: any, index) => (
+  <div
+    key={index}
+    style={{
+      background: "#ff4444",
+      color: "white",
+      padding: "12px",
+      borderRadius: "10px",
+      marginBottom: "12px",
+    }}
+  >
+    <strong>Hotspot Detected</strong>
+
+    <br />
+
+    📍 {spot.location}
+
+    <br />
+
+    🚨 Incidents: {spot.count}
+  </div>
+))}
           {/* Incident list header + filter */}
           <div style={{
             display: "flex", alignItems: "center", justifyContent: "space-between",
