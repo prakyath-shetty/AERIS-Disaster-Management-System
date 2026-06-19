@@ -7,6 +7,7 @@ const SOSPage = () => {
   useState(false);
   const [sending, setSending] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
+  const [statusText, setStatusText] = useState("");
 useEffect(() => {
   navigator.geolocation.getCurrentPosition(
     () => {
@@ -23,15 +24,27 @@ useEffect(() => {
     setSending(true);
     setMessage("");
     setCountdown(3);
-
+setStatusText("📍 Capturing Location...");
     let count = 3;
 
-    const timer = setInterval(() => {
-      count--;
+const timer = setInterval(() => {
+  count--;
 
-      if (count > 0) {
-        setCountdown(count);
-      } else {
+  if (count === 2) {
+    setStatusText("📍 Capturing Location...");
+  }
+
+  if (count === 1) {
+    setStatusText("📝 Preparing Emergency Report...");
+  }
+
+  if (count === 0) {
+    setStatusText("🚨 Contacting Authorities...");
+  }
+
+  if (count > 0) {
+    setCountdown(count);
+  } else {
         clearInterval(timer);
 
         navigator.geolocation.getCurrentPosition(
@@ -47,10 +60,12 @@ useEffect(() => {
 
               await createSOS(data);
 
-              setMessage("🚨 SOS Sent Successfully");
+              setStatusText("");
+setMessage("🚨 SOS Sent Successfully");
             } catch (error) {
               console.error(error);
-              setMessage("❌ Failed To Send SOS");
+              setStatusText("");
+setMessage("❌ Failed To Send SOS");
             }
 
             setSending(false);
@@ -110,7 +125,15 @@ return (
       >
         {countdown ? countdown : "SOS"}
       </button>
-
+      <h3
+  style={{
+    color: "#00ffcc",
+    marginTop: "20px",
+    textAlign: "center",
+  }}
+>
+  {statusText}
+</h3>
       <h2
         style={{
           marginTop: "30px",

@@ -717,6 +717,39 @@ const Dashboard = () => {
             </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <div
+  style={{
+    display: "flex",
+    gap: "10px",
+    marginBottom: "20px",
+    flexWrap: "wrap",
+  }}
+>
+  {["all", "pending", "responding", "resolved"].map(
+    (status) => (
+      <button
+        key={status}
+        onClick={() =>
+          setFilterStatus(status)
+        }
+        style={{
+          padding: "8px 16px",
+          borderRadius: "8px",
+          border: "none",
+          cursor: "pointer",
+          fontWeight: "600",
+          background:
+            filterStatus === status
+              ? "#3B82F6"
+              : "#161E3A",
+          color: "white",
+        }}
+      >
+        {status.toUpperCase()}
+      </button>
+    )
+  )}
+</div>
               {filtered.map((incident) => (
                 <IncidentCard
                   key={incident._id}
