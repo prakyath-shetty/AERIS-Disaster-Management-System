@@ -86,8 +86,25 @@ const cleanedAI = rawAI
 
 console.log("CLEANED AI:", cleanedAI);
 
+const jsonStart =
+  cleanedAI.indexOf("{");
+
+const jsonEnd =
+  cleanedAI.lastIndexOf("}");
+
+const jsonOnly =
+  cleanedAI.substring(
+    jsonStart,
+    jsonEnd + 1
+  );
+
+console.log(
+  "JSON ONLY:",
+  jsonOnly
+);
+
 const aiResult =
-  JSON.parse(cleanedAI);
+  JSON.parse(jsonOnly);
 
 const severity =
   aiResult.severity?.toLowerCase() ||
@@ -109,7 +126,27 @@ const recommendedResources =
         ? resource
         : resource.type
     );
-  const nearestResources: any[] = [];
+let nearestResources: any[] = [];
+
+try {
+  nearestResources =
+    await findNearestResources(
+      latitude,
+      longitude
+    );
+    console.log(
+    "NEAREST:",
+    nearestResources
+  );
+} 
+catch (error) {
+  console.error(
+    "Nearest Resource Error:",
+    error
+  );
+
+  nearestResources = [];
+}
     const incident = await Incident.create({
       incidentId: `AERIS-${Date.now()}`,
       latitude,

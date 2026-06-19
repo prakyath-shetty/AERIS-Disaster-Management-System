@@ -4,24 +4,37 @@ export const findNearestResources = async (
   latitude: number,
   longitude: number
 ) => {
-  const query = `
-[out:json];
-(
-  node["amenity"="hospital"](around:5000,${latitude},${longitude});
-  node["amenity"="police"](around:5000,${latitude},${longitude});
-);
-out body;
-`;
+  const apiKey =
+    process.env.GEOAPIFY_API_KEY;
 
-  const response = await axios({
-    method: "POST",
-    url: "https://overpass-api.de/api/interpreter",
-    data: query,
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-  });
+  const response = await axios.get(
+    "https://api.geoapify.com/v2/places",
+    {
+      params: {
+        categories:
+          "healthcare.hospital,service.police,service.fire_station",
+        filter: `circle:${longitude},${latitude},5000`,
+        limit: 10,
+        apiKey,
+      },
+    }
+  );
 
-  return response.data.elements;
+  return response.data.features.map(
+    (place: any) => ({
+      name:
+        place.properties.name ||
+        "Unknown Resource",
+
+      type:
+        place.properties.categories?.[0] ||
+        "resource",
+
+      latitude:
+        place.properties.lat,
+
+      longitude:
+        place.properties.lon,
+    })
+  );
 };

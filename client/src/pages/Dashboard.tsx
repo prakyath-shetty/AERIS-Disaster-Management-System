@@ -587,6 +587,44 @@ const IncidentCard = ({
       )}
     </ul>
   </div>
+)}{incident.nearestResources?.length > 0 && (
+  <div
+    style={{
+      marginBottom: 16,
+      padding: "12px",
+      background: "#0F172A",
+      borderRadius: "10px",
+      border: "1px solid #334155",
+    }}
+  >
+    <strong
+      style={{
+        color: "#22C55E",
+      }}
+    >
+      🚑 Nearest Resources
+    </strong>
+
+    <ul
+      style={{
+        marginTop: "8px",
+        paddingLeft: "20px",
+      }}
+    >
+      {incident.nearestResources.map(
+        (
+          resource: any,
+          index: number
+        ) => (
+          <li key={index}>
+            {resource.name}
+            {" "}
+            ({resource.type})
+          </li>
+        )
+      )}
+    </ul>
+  </div>
 )}
 
         {/* Meta grid */}
