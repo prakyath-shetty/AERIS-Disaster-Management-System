@@ -8,7 +8,9 @@ import {
   useNavigate,
   Link,
 } from "react-router-dom";
-
+import {
+  getDashboardStats
+} from "../services/dashboardService";
 /* ─────────────────────────────────────────────
    Injected global styles (animations + fonts)
 ───────────────────────────────────────────── */
@@ -471,6 +473,26 @@ const IncidentCard = ({
           </div>
         </div>
         <StatusBadge status={incident.status} />
+        <div
+  style={{
+    background:
+      incident.priorityScore >= 90
+        ? "#DC2626"
+        : incident.priorityScore >= 70
+        ? "#EA580C"
+        : incident.priorityScore >= 50
+        ? "#CA8A04"
+        : "#16A34A",
+
+    color: "white",
+    padding: "4px 10px",
+    borderRadius: "999px",
+    fontSize: "12px",
+    fontWeight: "bold",
+  }}
+>
+  🔥 Priority: {incident.priorityScore}
+</div>
       </div>
 
       {/* Card body */}
@@ -719,7 +741,7 @@ const Dashboard = () => {
   const [incidents, setIncidents] = useState<any[]>([]);
   const [hotspots, setHotspots] =
   useState<any[]>([]);
-  
+
   const [notes, setNotes] = useState<{ [key: string]: string }>({});
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const navigate = useNavigate();
@@ -729,13 +751,27 @@ const Dashboard = () => {
     localStorage.removeItem("user");
     navigate("/admin/login");
   };
+const [stats, setStats] = useState<any>(null);
 
-  useEffect(() => {
+useEffect(() => {
+  fetchIncidents();
+  loadStats();
+
+  const interval = setInterval(() => {
     fetchIncidents();
-    const interval = setInterval(() => { fetchIncidents(); }, 10000);
-    return () => clearInterval(interval);
-  }, []);
+    loadStats();
+  }, 10000);
 
+  return () => clearInterval(interval);
+}, []);
+const loadStats = async () => {
+  try {
+    const data = await getDashboardStats();
+    setStats(data);
+  } catch (error) {
+    console.error(error);
+  }
+};
   const fetchIncidents = async () => {
     try {
       const response = await getIncidents();
@@ -831,12 +867,94 @@ const detectHotspots = (incidents: any[]) => {
 
           {/* Stat cards */}
           <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginBottom: 28 }}>
-            <StatCard label="Total" value={incidents.length} accent="#3B82F6" icon="📋" sub="All incidents" />
-            <StatCard label="Pending" value={incidents.filter(i => i.status === "pending").length} accent="#F59E0B" icon="⏳" sub="Awaiting dispatch" />
-            <StatCard label="Responding" value={incidents.filter(i => i.status === "responding").length} accent="#06B6D4" icon="🚨" sub="Units deployed" />
-            <StatCard label="Resolved" value={incidents.filter(i => i.status === "resolved").length} accent="#10B981" icon="✅" sub="Cleared" />
-          </div>
+           <StatCard
+  label="Total"
+  value={stats?.totalIncidents || 0}
+  accent="#3B82F6"
+  icon="📋"
+  sub="All incidents"
+/>
 
+<StatCard
+  label="Pending"
+  value={stats?.pending || 0}
+  accent="#F59E0B"
+  icon="⏳"
+  sub="Awaiting dispatch"
+/>
+
+<StatCard
+  label="Responding"
+  value={stats?.responding || 0}
+  accent="#06B6D4"
+  icon="🚨"
+  sub="Units deployed"
+/>
+
+<StatCard
+  label="Resolved"
+  value={stats?.resolved || 0}
+  accent="#10B981"
+  icon="✅"
+  sub="Cleared"
+/>
+
+<StatCard
+  label="High Priority"
+  value={stats?.highPriority || 0}
+  accent="#EF4444"
+  icon="🔥"
+  sub="Critical incidents"
+/>
+          </div>
+{/* Critical Incident */}
+
+{stats?.highestPriority && (
+  <div
+    style={{
+      background: "#7F1D1D",
+      border: "1px solid #DC2626",
+      borderRadius: "14px",
+      padding: "20px",
+      marginBottom: "20px",
+      color: "white",
+    }}
+  >
+    <h2
+      style={{
+        marginBottom: "10px",
+        color: "#FCA5A5",
+      }}
+    >
+      🔥 Critical Incident
+    </h2>
+
+    <p>
+      <strong>Type:</strong>{" "}
+      {stats.highestPriority.disasterType}
+    </p>
+
+    <p>
+      <strong>Priority:</strong>{" "}
+      {stats.highestPriority.priorityScore}
+    </p>
+
+    <p>
+      <strong>Reports:</strong>{" "}
+      {stats.highestPriority.reportCount}
+    </p>
+
+    <p>
+      <strong>Status:</strong>{" "}
+      {stats.highestPriority.status}
+    </p>
+
+    <p>
+      <strong>Description:</strong>{" "}
+      {stats.highestPriority.description}
+    </p>
+  </div>
+)}
           {/* Map */}
           <div className="map-container" style={{ marginBottom: 28, height: 340 }}>
             <IncidentMap incidents={incidents} />

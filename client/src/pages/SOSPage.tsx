@@ -18,6 +18,22 @@ useEffect(() => {
     }
   );
 }, []);
+let deviceId =
+  localStorage.getItem("deviceId");
+
+if (!deviceId) {
+  deviceId = crypto.randomUUID();
+
+  localStorage.setItem(
+    "deviceId",
+    deviceId
+  );
+}
+
+console.log(
+  "DEVICE ID:",
+  deviceId
+);
   const handleSOS = async () => {
     if (sending) return;
 
@@ -51,13 +67,14 @@ const timer = setInterval(() => {
           async (position) => {
             try {
               const data = {
-                latitude: position.coords.latitude,
-                longitude: position.coords.longitude,
-                disasterType: "other",
-                description: "Emergency SOS Triggered",
-                source: "app",
-              };
-
+  latitude: position.coords.latitude,
+  longitude: position.coords.longitude,
+  disasterType: "other",
+  description: "Emergency SOS Triggered",
+  source: "app",
+  deviceId,
+};
+console.log("DATA SENT:", data);
               await createSOS(data);
 
               setStatusText("");
