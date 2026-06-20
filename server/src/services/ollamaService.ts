@@ -25,6 +25,11 @@ Return ONLY valid JSON.
 
 Incident:
 ${description}
+Severity MUST be one of:
+low
+medium
+high
+critical
         `,
       },
     ],

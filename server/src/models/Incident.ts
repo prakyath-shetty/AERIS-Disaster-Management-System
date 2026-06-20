@@ -2,12 +2,13 @@ import mongoose, { Document, Schema } from "mongoose";
 
 export interface IIncident extends Document {
   incidentId: string;
-
+communityConfidence: number;
   latitude: number;
   longitude: number;
 reportCount?: number;
   locationName?: string;
-
+deviceId: string;
+priorityScore: number;
   source: "app" | "sms" | "offline";
 
   disasterType:
@@ -130,6 +131,18 @@ verification: {
 aiSummary: {
   type: String,
   default: "",
+},
+deviceId: {
+  type: String,
+  default: "",
+},
+communityConfidence: {
+  type: Number,
+  default: 40,
+},
+priorityScore: {
+  type: Number,
+  default: 0,
 },
 
   },

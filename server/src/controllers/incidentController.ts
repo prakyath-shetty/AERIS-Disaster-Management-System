@@ -3,14 +3,19 @@ import Incident from "../models/Incident.js";
 import User from "../models/User.js";
 import type{ AuthRequest } from "../middleware/authMiddleware.js";
 import axios from "axios";
-
-
+import { canReportIncident }
+from "../services/rateLimiter.js";
+import { getCommunityConfidence }
+from "../services/communityVerification.js";
 import { findNearestResources }
 from "../services/nearestResource.js";
-
+import { calculatePriorityScore }
+from "../services/priorityService.js";
 import { findDuplicateIncident }
 from "../services/duplicateDetector.js";
-
+import {
+  detectHotspots
+} from "../services/hotspotService.js";
 import { analyzeIncident }
 from "../services/ollamaService.js";
 export const createSOS = async (
@@ -24,7 +29,23 @@ export const createSOS = async (
       disasterType,
       description,
       source,
+      deviceId,
     } = req.body;
+    console.log("DEVICE RECEIVED:", deviceId);
+    const clientIp =
+  req.ip ||
+  req.socket.remoteAddress ||
+  "unknown";
+
+if (
+  !canReportIncident(clientIp)
+) {
+  return res.status(429).json({
+    success: false,
+    message:
+      "Too many SOS reports. Please wait 5 minutes.",
+  });
+}
     const duplicate =
   await findDuplicateIncident(
     latitude,
@@ -35,7 +56,13 @@ if (duplicate) {
 
   duplicate.reportCount =
     (duplicate.reportCount || 1) + 1;
-
+  duplicate.communityConfidence =
+    getCommunityConfidence(duplicate.reportCount);
+duplicate.priorityScore =
+  calculatePriorityScore(
+    duplicate.verification.confidence,
+    duplicate.communityConfidence
+  );
   await duplicate.save();
 
   return res.status(200).json({
@@ -106,10 +133,21 @@ console.log(
 const aiResult =
   JSON.parse(jsonOnly);
 
-const severity =
+let severity =
   aiResult.severity?.toLowerCase() ||
   "medium";
 
+const severityMap: any = {
+  low: "low",
+  medium: "medium",
+  high: "high",
+  critical: "critical",
+  emergency: "critical",
+};
+
+severity =
+  severityMap[severity] ||
+  "medium";
 const verification = {
   verified: aiResult.verified,
   confidence: aiResult.confidence,
@@ -146,7 +184,17 @@ catch (error) {
   );
 
   nearestResources = [];
-}
+}const communityConfidence =
+  getCommunityConfidence(1);
+  const priorityScore =
+  calculatePriorityScore(
+    verification.confidence,
+    communityConfidence
+  );
+  console.log(
+  "DEVICE BEFORE SAVE:",
+  deviceId
+);
     const incident = await Incident.create({
       incidentId: `AERIS-${Date.now()}`,
       latitude,
@@ -159,7 +207,9 @@ catch (error) {
       recommendedResources,
       nearestResources,
       verification,
-      
+      deviceId,
+      communityConfidence,
+      priorityScore,
       source: source || "app",
     });
 
@@ -183,14 +233,18 @@ export const getIncidents = async (
 ) => {
   try {
     const incidents = await Incident.find().sort({
-      createdAt: -1,
+      priorityScore: -1
     });
 
-    res.status(200).json({
-      success: true,
-      count: incidents.length,
-      data: incidents,
-    });
+const hotspots =
+  detectHotspots(incidents);
+
+res.status(200).json({
+  success: true,
+  count: incidents.length,
+  hotspots,
+  data: incidents,
+});
   } catch (error) {
   console.log(error);
 
@@ -228,6 +282,8 @@ export const updateIncidentStatus = async (
         message: "Incident not found",
       });
     }
+    const communityConfidence =
+  getCommunityConfidence(1);
 
     res.status(200).json({
       success: true,
