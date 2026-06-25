@@ -11,6 +11,8 @@ import {
 import {
   getDashboardStats
 } from "../services/dashboardService";
+import { io } from "socket.io-client";
+const socket = io("http://localhost:5000");
 /* ─────────────────────────────────────────────
    Injected global styles (animations + fonts)
 ───────────────────────────────────────────── */
@@ -757,12 +759,18 @@ useEffect(() => {
   fetchIncidents();
   loadStats();
 
-  const interval = setInterval(() => {
+  socket.on("newIncident", () => {
+    console.log(
+      "🚨 New Incident Received"
+    );
+
     fetchIncidents();
     loadStats();
-  }, 10000);
+  });
 
-  return () => clearInterval(interval);
+  return () => {
+    socket.off("newIncident");
+  };
 }, []);
 const loadStats = async () => {
   try {
