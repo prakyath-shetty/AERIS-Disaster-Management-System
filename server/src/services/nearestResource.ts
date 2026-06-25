@@ -30,62 +30,103 @@ const calculateDistance = (
 
   return Number((R * c).toFixed(2));
 };
-export const findNearestResources = async (
+const findNearestCategory = async (
   latitude: number,
-  longitude: number
+  longitude: number,
+  category: string
 ) => {
-  const apiKey =
-    process.env.GEOAPIFY_API_KEY;
+  const apiKey = process.env.GEOAPIFY_API_KEY;
 
   const response = await axios.get(
     "https://api.geoapify.com/v2/places",
     {
       params: {
-        categories:
-          "healthcare.hospital,service.police,service.fire_station",
-        filter: `circle:${longitude},${latitude},20000`,
-        limit: 10,
+        categories: category,
+        filter: `circle:${longitude},${latitude},50000`,
+        limit: 1,
         apiKey,
       },
     }
   );
 
-const resources =
-  response.data.features.map(
-    (place: any) => ({
-      name:
-        place.properties.name ||
-        "Unknown Resource",
+  if (response.data.features.length === 0) {
+    return null;
+  }
 
-      type:
-        place.properties.categories?.[0] ||
-        "resource",
+  const place = response.data.features[0];
 
-      latitude:
-        place.properties.lat,
+  return {
+    name: place.properties.name || "Unknown Resource",
+    type:
+      place.properties.categories?.join(",") ||
+      "resource",
+    latitude: place.properties.lat,
+    longitude: place.properties.lon,
+    distance: calculateDistance(
+      latitude,
+      longitude,
+      place.properties.lat,
+      place.properties.lon
+    ),
+  };
+};
+export const findNearestResources = async (
+  latitude: number,
+  longitude: number
+) => {
 
-      longitude:
-        place.properties.lon,
-
-      distance:
-        calculateDistance(
-          latitude,
-          longitude,
-          place.properties.lat,
-          place.properties.lon
-        ),
-    })
+ let nearestHospital = null;
+try {
+  nearestHospital = await findNearestCategory(
+    latitude,
+    longitude,
+    "healthcare.hospital"
   );
+} catch (e) {
+  console.log("Hospital lookup failed");
+}
 
-resources.sort(
-  (a: any, b: any) =>
-    a.distance - b.distance
-);
+let nearestFireStation = null;
+try {
+  nearestFireStation = await findNearestCategory(
+    latitude,
+    longitude,
+    "service.fire_station"
+  );
+} catch (e) {
+  console.log("Fire station lookup failed");
+}
 
-console.log(
-  "SORTED RESOURCES:",
-  resources
-);
+let nearestPoliceStation = null;
+try {
+  nearestPoliceStation = await findNearestCategory(
+    latitude,
+    longitude,
+    "service.police"
+  );
+} catch (e) {
+  console.log("Police lookup failed");
+}
 
-return resources.slice(0, 10);
+const nearestShelter = null;
+
+  const allResources = [
+    nearestHospital,
+    nearestFireStation,
+    nearestPoliceStation,
+    nearestShelter,
+  ].filter(Boolean);
+
+  console.log("NEAREST HOSPITAL:", nearestHospital);
+  console.log("NEAREST FIRE STATION:", nearestFireStation);
+  console.log("NEAREST POLICE STATION:", nearestPoliceStation);
+  console.log("NEAREST SHELTER:", nearestShelter);
+
+  return {
+    nearestHospital,
+    nearestFireStation,
+    nearestPoliceStation,
+    nearestShelter,
+    allResources,
+  };
 };
