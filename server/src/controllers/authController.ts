@@ -95,7 +95,7 @@ if (user) {
     (user as any).toObject()
   );
 }
-const hash = obj['"password"'];
+const hash = obj.password;
 
 console.log("HASH:", hash);
 

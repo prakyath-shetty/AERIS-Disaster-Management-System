@@ -24,6 +24,8 @@ from "../services/openStreetMapService.js";
 import { io } from "../server.js";
 import { getDispatchRecommendation }
 from "../services/dispatchService.js";
+import { addTimelineEvent }
+from "../services/timelineService.js";
 const calculateDistance = (
   lat1: number,
   lon1: number,
@@ -349,7 +351,21 @@ dispatchPriority:
 
   source: source || "app",
 });
-
+await addTimelineEvent(
+  incident._id.toString(),
+  "SOS Created",
+  "Emergency SOS received from citizen."
+);
+await addTimelineEvent(
+  incident._id.toString(),
+  "AI Analysis Completed",
+  `Severity: ${severity}, Confidence: ${verification.confidence}%`
+);
+await addTimelineEvent(
+  incident._id.toString(),
+  "Dispatch Recommendation Generated",
+  dispatch.authorities.join(", ")
+);
    io.emit("newIncident", incident);
 
 console.log(
@@ -419,6 +435,20 @@ export const updateIncidentStatus = async (
   },
   { new: true }
 );
+await addTimelineEvent(
+  incident!._id.toString(),
+  "Status Updated",
+  `Status changed to ${status}`,
+  currentUser?.name || "Authority"
+);
+if (authorityNote) {
+  await addTimelineEvent(
+    incident!._id.toString(),
+    "Authority Note Added",
+    authorityNote,
+    currentUser?.name || "Authority"
+  );
+}
     if (!incident) {
       return res.status(404).json({
         success: false,

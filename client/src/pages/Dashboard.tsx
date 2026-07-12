@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import {
+
+import { getTimeline } from "../services/timelineService";import {
   getIncidents,
   updateIncidentStatus,
 } from "../services/incidentService";
@@ -430,11 +431,13 @@ const StatusBadge = ({ status }: { status: string }) => {
 ───────────────────────────────────────────── */
 const IncidentCard = ({
   incident,
+  timeline,
   noteValue,
   onNoteChange,
   onStatusChange,
 }: {
   incident: any;
+  timeline: any[];
   noteValue: string;
   onNoteChange: (v: string) => void;
   onStatusChange: (id: string, status: string, note?: string) => void;
@@ -586,7 +589,53 @@ const IncidentCard = ({
     >
       🤖 AI Recommended Resources
     </strong>
+{incident.dispatchAuthorities?.length > 0 && (
+  <div
+    style={{
+      marginBottom: 16,
+      padding: "12px",
+      background: "#0F172A",
+      borderRadius: "10px",
+      border: "1px solid #334155",
+    }}
+  >
+    <strong style={{ color: "#F97316" }}>
+      🚨 Dispatch Recommendation
+    </strong>
 
+    <div
+      style={{
+        marginTop: 8,
+        color:
+          incident.dispatchPriority === "CRITICAL"
+            ? "#EF4444"
+            : incident.dispatchPriority === "HIGH"
+            ? "#F97316"
+            : incident.dispatchPriority === "MEDIUM"
+            ? "#EAB308"
+            : "#22C55E",
+        fontWeight: "bold",
+      }}
+    >
+      Priority: {incident.dispatchPriority}
+    </div>
+
+    <ul
+      style={{
+        marginTop: 8,
+        paddingLeft: 20,
+      }}
+    >
+      {incident.dispatchAuthorities.map(
+        (authority: string, index: number) => (
+          <li key={index}>
+            ✅ {authority}
+          </li>
+        )
+      )}
+    </ul>
+  </div>
+)}
     <ul
   style={{
     marginTop: "8px",
@@ -611,7 +660,8 @@ const IncidentCard = ({
       )}
     </ul>
   </div>
-)}{incident.nearestResources?.length > 0 && (
+)}
+{incident.dispatchAuthorities?.length > 0 && (
   <div
     style={{
       marginBottom: 16,
@@ -623,33 +673,148 @@ const IncidentCard = ({
   >
     <strong
       style={{
-        color: "#22C55E",
+        color: "#F97316",
+        fontSize: "16px",
       }}
     >
-      🚑 Nearest Resources
+      🚨 Dispatch Recommendation
     </strong>
 
-    <ul
+    <div
       style={{
-        marginTop: "8px",
-        paddingLeft: "20px",
+        marginTop: 10,
+        fontWeight: "bold",
+        color:
+          incident.dispatchPriority === "CRITICAL"
+            ? "#EF4444"
+            : incident.dispatchPriority === "HIGH"
+            ? "#F97316"
+            : incident.dispatchPriority === "MEDIUM"
+            ? "#EAB308"
+            : "#22C55E",
       }}
     >
-      {incident.nearestResources.map(
-        (
-          resource: any,
-          index: number
-        ) => (
-          <li key={index}>
-            {resource.name}
-            {" "}
-            ({resource.type})
-          </li>
+      Priority: {incident.dispatchPriority}
+    </div>
+
+    <div style={{ marginTop: 10 }}>
+      {incident.dispatchAuthorities.map(
+        (authority: string, index: number) => (
+          <div key={index}>
+            ✅ {authority}
+          </div>
         )
       )}
-    </ul>
+    </div>
   </div>
 )}
+<div
+  style={{
+    marginTop: "15px",
+    padding: "12px",
+    border: "1px solid #334155",
+    borderRadius: "10px",
+    background: "#0F172A",
+  }}
+>
+  <h4 style={{ color: "#38BDF8" }}>
+    📍 Nearest Emergency Resources
+  </h4>
+
+  <p>
+    🏥 <strong>Hospital:</strong>{" "}
+    {incident.nearestHospital
+      ? `${incident.nearestHospital.name} (${incident.nearestHospital.distance} km)`
+      : "Not Available"}
+  </p>
+
+  <p>
+    🚒 <strong>Fire Station:</strong>{" "}
+    {incident.nearestFireStation
+      ? `${incident.nearestFireStation.name} (${incident.nearestFireStation.distance} km)`
+      : "Not Available"}
+  </p>
+
+  <p>
+    👮 <strong>Police Station:</strong>{" "}
+    {incident.nearestPoliceStation
+      ? `${incident.nearestPoliceStation.name} (${incident.nearestPoliceStation.distance} km)`
+      : "Not Available"}
+  </p>
+
+  <p>
+    🏫 <strong>Shelter:</strong>{" "}
+    {incident.nearestShelter
+      ? `${incident.nearestShelter.name} (${incident.nearestShelter.distance} km)`
+      : "Not Available"}
+  </p>
+</div>
+
+        {/* Incident Timeline */}
+
+<div
+  style={{
+    marginTop: 20,
+    padding: 16,
+    background: "#111827",
+    borderRadius: 10,
+    border: "1px solid #334155",
+  }}
+>
+  <h4
+    style={{
+      color: "#38BDF8",
+      marginBottom: 12,
+    }}
+  >
+    🕒 Incident Timeline
+  </h4>
+
+  {timeline.length === 0 ? (
+    <p style={{ color: "#94A3B8" }}>
+      No timeline available.
+    </p>
+  ) : (
+    timeline.map((event: any) => (
+      <div
+        key={event._id}
+        style={{
+          marginBottom: 14,
+          paddingBottom: 10,
+          borderBottom:
+            "1px solid #334155",
+        }}
+      >
+        <strong
+          style={{
+            color: "#22C55E",
+          }}
+        >
+          {event.title}
+        </strong>
+
+        <p
+          style={{
+            color: "#CBD5E1",
+            marginTop: 4,
+          }}
+        >
+          {event.description}
+        </p>
+
+        <small
+          style={{
+            color: "#94A3B8",
+          }}
+        >
+          {new Date(
+            event.createdAt
+          ).toLocaleString()}
+        </small>
+      </div>
+    ))
+  )}
+</div>
 
         {/* Meta grid */}
         <div style={{
@@ -745,6 +910,9 @@ const Dashboard = () => {
   useState<any[]>([]);
 
   const [notes, setNotes] = useState<{ [key: string]: string }>({});
+  const [timelines, setTimelines] = useState<{
+  [key: string]: any[];
+}>({});
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const navigate = useNavigate();
 
@@ -757,6 +925,7 @@ const [stats, setStats] = useState<any>(null);
 
 useEffect(() => {
   fetchIncidents();
+  
   loadStats();
 
   socket.on("newIncident", () => {
@@ -784,20 +953,59 @@ const loadStats = async () => {
     try {
       const response = await getIncidents();
       setIncidents(response.data);
+      response.data.forEach(
+  (incident: any) => {
+    fetchTimeline(incident._id);
+  }
+);
       detectHotspots(response.data);
     } catch (error) {
       console.error(error);
     }
   };
+  const fetchTimeline = async (
+  incidentId: string
+) => {
+  try {
+    const token =
+      localStorage.getItem("token");
 
-  const handleStatusChange = async (id: string, status: string, authorityNote?: string) => {
-    try {
-      await updateIncidentStatus(id, status, authorityNote);
-      fetchIncidents();
-    } catch (error) {
-      console.error(error);
-    }
-  };
+    if (!token) return;
+
+    const timeline =
+      await getTimeline(
+        incidentId,
+        token
+      );
+
+    setTimelines((prev) => ({
+      ...prev,
+      [incidentId]: timeline,
+    }));
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+const handleStatusChange = async (
+  id: string,
+  status: string,
+  authorityNote?: string
+) => {
+  try {
+    await updateIncidentStatus(
+      id,
+      status,
+      authorityNote
+    );
+
+    await fetchIncidents();
+
+    await fetchTimeline(id);
+  } catch (error) {
+    console.error(error);
+  }
+};
 
   const filtered = filterStatus === "all"
     ? incidents
@@ -1086,13 +1294,19 @@ const detectHotspots = (incidents: any[]) => {
   )}
 </div>
               {filtered.map((incident) => (
-                <IncidentCard
-                  key={incident._id}
-                  incident={incident}
-                  noteValue={notes[incident._id] ?? incident.authorityNote ?? ""}
-                  onNoteChange={(v) => setNotes({ ...notes, [incident._id]: v })}
-                  onStatusChange={handleStatusChange}
-                />
+               <IncidentCard
+  key={incident._id}
+  incident={incident}
+  timeline={timelines[incident._id] || []}
+  noteValue={notes[incident._id] ?? incident.authorityNote ?? ""}
+  onNoteChange={(v) =>
+    setNotes({
+      ...notes,
+      [incident._id]: v,
+    })
+  }
+  onStatusChange={handleStatusChange}
+/>
               ))}
             </div>
           )}

@@ -12,8 +12,6 @@ const router = express.Router();
 
 router.post(
   "/register",
-  protect,
-  authorize("admin"),
   registerAuthority
 );
 router.post(

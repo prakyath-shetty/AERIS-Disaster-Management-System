@@ -3,11 +3,13 @@ import cors from "cors";
 import incidentRoutes from "./routes/incidentRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
+import timelineRoutes from "./routes/timelineRoutes.js";
 const app = express();
 app.use(cors());
 app.use(express.json());
 app.use("/api/incident", incidentRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/timeline", timelineRoutes);
 import smsRoutes from "./routes/smsRoutes.js";
 app.use("/api/sms", smsRoutes);
 app.use(
