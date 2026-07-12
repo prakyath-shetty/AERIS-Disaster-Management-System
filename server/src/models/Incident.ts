@@ -1,6 +1,10 @@
 import mongoose, { Document, Schema } from "mongoose";
 
 export interface IIncident extends Document {
+  nearestHospital?: any;
+nearestFireStation?: any;
+nearestPoliceStation?: any;
+nearestShelter?: any;
   incidentId: string;
 communityConfidence: number;
   latitude: number;
@@ -9,6 +13,8 @@ reportCount?: number;
   locationName?: string;
 deviceId: string;
 priorityScore: number;
+dispatchAuthorities?: string[];
+dispatchPriority?: string;
   source: "app" | "sms" | "offline";
 
   disasterType:
@@ -143,6 +149,34 @@ communityConfidence: {
 priorityScore: {
   type: Number,
   default: 0,
+},
+nearestHospital: {
+  type: Object,
+  default: null,
+},
+
+nearestFireStation: {
+  type: Object,
+  default: null,
+},
+
+nearestPoliceStation: {
+  type: Object,
+  default: null,
+},
+
+nearestShelter: {
+  type: Object,
+  default: null,
+},
+dispatchAuthorities: {
+  type: [String],
+  default: [],
+},
+
+dispatchPriority: {
+  type: String,
+  default: "LOW",
 },
 
   },

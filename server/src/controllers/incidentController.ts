@@ -18,6 +18,37 @@ import {
 } from "../services/hotspotService.js";
 import { analyzeIncident }
 from "../services/ollamaService.js";
+import Resource from "../models/Resource.js";
+import { findNearbyResources }
+from "../services/openStreetMapService.js";
+import { io } from "../server.js";
+import { getDispatchRecommendation }
+from "../services/dispatchService.js";
+const calculateDistance = (
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number
+) => {
+  const R = 6371;
+
+  const dLat =
+    ((lat2 - lat1) * Math.PI) / 180;
+
+  const dLon =
+    ((lon2 - lon1) * Math.PI) / 180;
+
+  const a =
+    Math.sin(dLat / 2) *
+      Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+
+  return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+};
+
 export const createSOS = async (
   req: Request,
   res: Response
@@ -37,7 +68,7 @@ export const createSOS = async (
   req.socket.remoteAddress ||
   "unknown";
 
-if (
+{/*if (
   !canReportIncident(clientIp)
 ) {
   return res.status(429).json({
@@ -45,7 +76,7 @@ if (
     message:
       "Too many SOS reports. Please wait 5 minutes.",
   });
-}
+}*/}
     const duplicate =
   await findDuplicateIncident(
     latitude,
@@ -74,6 +105,24 @@ duplicate.priorityScore =
 }
 let locationName = "";
 
+let osmResources: any[] = [];
+
+try {
+  osmResources =
+    await findNearbyResources(
+      latitude,
+      longitude
+    );
+
+  console.log(
+    "OSM RESOURCES:",
+    osmResources.length
+  );
+} catch (error) {
+  console.log(
+    "OSM unavailable, using local resources"
+  );
+}
 try {
 const geoResponse = await axios.get(
   "https://nominatim.openstreetmap.org/reverse",
@@ -130,8 +179,21 @@ console.log(
   jsonOnly
 );
 
-const aiResult =
-  JSON.parse(jsonOnly);
+let aiResult;
+
+try {
+  aiResult = JSON.parse(jsonOnly);
+} catch (err) {
+  console.error("AI JSON Parse Error:", err);
+
+  aiResult = {
+    severity: "medium",
+    verified: false,
+    confidence: 50,
+    summary: description,
+    recommendedResources: [],
+  };
+}
 
 let severity =
   aiResult.severity?.toLowerCase() ||
@@ -166,12 +228,68 @@ const recommendedResources =
     );
 let nearestResources: any[] = [];
 
+let nearestHospital = null;
+let nearestFireStation = null;
+let nearestPoliceStation = null;
+
 try {
+const resourceData =
+  await findNearestResources(
+    latitude,
+    longitude
+  );
+console.log(
+  "NEAREST RESOURCE DATA:",
+  resourceData
+);
+nearestHospital =
+  resourceData.nearestHospital;
+
+nearestFireStation =
+  resourceData.nearestFireStation;
+
+nearestPoliceStation =
+  resourceData.nearestPoliceStation;
+
+nearestResources =
+  resourceData.allResources;if (disasterType === "medical") {
   nearestResources =
-    await findNearestResources(
-      latitude,
-      longitude
+    nearestResources.filter(
+      (r: any) =>
+        r.type.includes("hospital")
     );
+}
+
+if (disasterType === "fire") {
+  nearestResources =
+    nearestResources.filter(
+      (r: any) =>
+        r.type.includes("fire") ||
+        r.type.includes("hospital")
+    );
+}
+
+if (disasterType === "flood") {
+  nearestResources =
+    nearestResources.filter(
+      (r: any) =>
+        r.type.includes("shelter") ||
+        r.type.includes("police")
+    );
+}
+
+if (disasterType === "earthquake") {
+  nearestResources =
+    nearestResources.filter(
+      (r: any) =>
+        r.type.includes("hospital") ||
+        r.type.includes("fire") ||
+        r.type.includes("shelter")
+    );
+}console.log(
+  "SMART RESOURCES:",
+  nearestResources
+);
     console.log(
     "NEAREST:",
     nearestResources
@@ -191,32 +309,57 @@ catch (error) {
     verification.confidence,
     communityConfidence
   );
+  const dispatch =
+  getDispatchRecommendation(
+    disasterType,
+    severity
+  );
   console.log(
   "DEVICE BEFORE SAVE:",
   deviceId
 );
-    const incident = await Incident.create({
-      incidentId: `AERIS-${Date.now()}`,
-      latitude,
-      longitude,
-       locationName,
-      disasterType,
-      description,
-      severity,
-      aiSummary,
-      recommendedResources,
-      nearestResources,
-      verification,
-      deviceId,
-      communityConfidence,
-      priorityScore,
-      source: source || "app",
-    });
 
-    res.status(201).json({
-      success: true,
-      data: incident,
-    });
+   const incident = await Incident.create({
+  incidentId: `AERIS-${Date.now()}`,
+  latitude,
+  longitude,
+  locationName,
+  disasterType,
+  description,
+  severity,
+  aiSummary,
+
+  recommendedResources,
+
+  nearestResources,
+
+  nearestHospital,
+  nearestFireStation,
+  nearestPoliceStation,
+  nearestShelter: null,
+dispatchAuthorities:
+  dispatch.authorities,
+
+dispatchPriority:
+  dispatch.priority,
+  verification,
+  deviceId,
+  communityConfidence,
+  priorityScore,
+
+  source: source || "app",
+});
+
+   io.emit("newIncident", incident);
+
+console.log(
+  "🚨 New Incident Broadcasted"
+);
+
+res.status(201).json({
+  success: true,
+  data: incident,
+});
   } catch (error) {
     console.error(error);
 
