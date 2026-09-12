@@ -977,6 +977,7 @@ const loadStats = async () => {
         incidentId,
         token
       );
+      console.log("Timeline:",incidentId,timeline);
 
     setTimelines((prev) => ({
       ...prev,
@@ -1307,7 +1308,8 @@ const detectHotspots = (incidents: any[]) => {
   }
   onStatusChange={handleStatusChange}
 />
-              ))}
+        
+        ))}
             </div>
           )}
         </main>

@@ -63,7 +63,7 @@ const [password, setPassword] =
     <div
       style={{
         padding: "20px",
-        background: "#0b1020",
+        background: "#1f42ef",
         minHeight: "100vh",
         color: "white",
       }}
@@ -71,7 +71,7 @@ const [password, setPassword] =
       <h1>Authorities</h1>
        <div
   style={{
-    background: "#151c35",
+    background: "#1f42ef",
     padding: "20px",
     borderRadius: "10px",
     marginBottom: "20px",
@@ -130,7 +130,7 @@ const [password, setPassword] =
         <div
           key={user._id}
           style={{
-            background: "#151c35",
+            background: "#1f42ef",
             padding: "15px",
             marginTop: "10px",
             borderRadius: "10px",

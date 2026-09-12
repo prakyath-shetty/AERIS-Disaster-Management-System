@@ -73,7 +73,13 @@ const findNearestCategory = async (
 export const findNearestResources = async (
   latitude: number,
   longitude: number
-) => {
+): Promise<{
+  nearestHospital: any | null;
+  nearestFireStation: any | null;
+  nearestPoliceStation: any | null;
+  nearestShelter: any | null;
+  allResources: any[];
+}> => {
 
  let nearestHospital = null;
 try {
@@ -108,9 +114,18 @@ try {
   console.log("Police lookup failed");
 }
 
-const nearestShelter = null;
+let nearestShelter = null;
+try {
+  nearestShelter = await findNearestCategory(
+    latitude,
+    longitude,
+    "accommodation.shelter"
+  );
+} catch (e) {
+  console.log("Shelter lookup failed");
+}
 
-  const allResources = [
+  const allResources: any[] = [
     nearestHospital,
     nearestFireStation,
     nearestPoliceStation,

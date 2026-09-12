@@ -1,5 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
-
+import { Types } from "mongoose";
 export interface IIncident extends Document {
   nearestHospital?: any;
 nearestFireStation?: any;
@@ -30,8 +30,9 @@ status:
   | "verified"
   | "responding"
   | "resolved";
-
-assignedTo?: string;
+ createdAt:Date;
+ updatedAt:Date;
+assignedTo?: Types.ObjectId;
 
 updatedBy?: string;
 

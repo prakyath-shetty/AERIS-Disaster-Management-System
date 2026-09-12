@@ -13,6 +13,7 @@ import { calculatePriorityScore }
 from "../services/priorityService.js";
 import { findDuplicateIncident }
 from "../services/duplicateDetector.js";
+import { checkEscalation } from "../services/escalationService.js"; 
 import {
   detectHotspots
 } from "../services/hotspotService.js";
@@ -26,6 +27,7 @@ import { getDispatchRecommendation }
 from "../services/dispatchService.js";
 import { addTimelineEvent }
 from "../services/timelineService.js";
+import { assignAuthority } from "../services/assignmentService.js";
 const calculateDistance = (
   lat1: number,
   lon1: number,
@@ -351,6 +353,20 @@ dispatchPriority:
 
   source: source || "app",
 });
+const escalation = await checkEscalation({
+  status:incident.status,
+  createdAt:incident.createdAt,
+  disasterType:incident.disasterType,
+  severity:incident.severity,
+  currentEscalateTarget:
+  null,
+});
+const authority = await assignAuthority(incident.disasterType);
+
+if(authority){
+  incident.assignedTo = authority._id; 
+  await incident.save();
+}
 await addTimelineEvent(
   incident._id.toString(),
   "SOS Created",

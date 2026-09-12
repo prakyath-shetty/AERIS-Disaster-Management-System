@@ -14,6 +14,7 @@ export const registerAuthority = async (
       phone,
       email,
       password,
+      department,
     } = req.body;
 
     const existingUser = await User.findOne({
@@ -36,6 +37,7 @@ export const registerAuthority = async (
       email,
       password: hashedPassword,
       role: "authority",
+      department,
     });
 
     res.status(201).json({

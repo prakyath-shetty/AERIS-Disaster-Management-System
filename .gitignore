@@ -43,3 +43,7 @@ logs
 # OS files
 .DS_Store
 Thumbs.db
+
+#.continue\agents
+.continue\agents
+new-config.yaml

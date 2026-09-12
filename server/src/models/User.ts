@@ -1,6 +1,7 @@
-import mongoose, { Document, Schema } from "mongoose";
+import mongoose, { Document, Schema,Types } from "mongoose";
 
 export interface IUser extends Document {
+  _id:Types.ObjectId;
   name: string;
   phone: string;
   email?: string;
@@ -8,6 +9,10 @@ export interface IUser extends Document {
   role: "citizen" | "authority" | "admin";
   language: string;
   createdAt: Date;
+  department?:"fire"|"police"|"medical"|"disaster";
+  latitude?:number;
+  longitude?:number;
+  availability?:boolean;
 }
 
 const UserSchema = new Schema<IUser>(
@@ -36,6 +41,25 @@ const UserSchema = new Schema<IUser>(
       type: String,
       enum: ["citizen", "authority", "admin"],
       default: "citizen",
+    },
+    department:{
+      type:String,
+      enum:["fire","police","medical","disaster"],
+      required:false,
+        default:undefined,
+      },
+    latitude:{
+      type:Number,
+      default : null
+    },
+    longitude:{
+      type:Number,
+      default:null
+
+    },
+    availability:{
+      type:Boolean,
+      default:true
     },
 
 language: {
