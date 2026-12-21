@@ -1,73 +1,65 @@
-import axios from "axios";
-import API_URL from "../config/api";
-export const loginAuthority = async (
-  email: string,
-  password: string
-) => {
-const response = await axios.post(
-  `${API_URL}/auth/login`,
-  {
-    email,
-    password,
-  }
-);
+import http from "./http";
 
-  return response.data;
+export interface AuthUser {
+  id: string;
+  _id?: string;
+  name: string;
+  email: string;
+  role: "CITIZEN" | "AUTHORITY" | "ADMIN" | string;
+  department?: string;
+  availability?: boolean;
+}
+
+export interface RegisterUser {
+  name: string;
+  phone: string;
+  email: string;
+  password: string;
+}
+
+export const loginAuthority = async (email: string, password: string) => {
+  const { data } = await http.post("/auth/login", { email, password });
+  return data as { success: boolean; token: string; user: AuthUser };
 };
 
-export const getAuthorities =
-  async () => {
-    const token =
-      localStorage.getItem("token");
+export const registerCitizen = async (input: RegisterUser) => {
+  const { data } = await http.post("/auth/citizen/register", input);
+  return data;
+};
 
-    const response =
-      await axios.get(
-        `${API_URL}/auth/authorities`,
-        {
-          headers: {
-            Authorization:
-              `Bearer ${token}`,
-          },
-        }
-      );
+export const getCurrentUser = async () => {
+  const { data } = await http.get("/auth/me");
+  return data.user as AuthUser;
+};
 
-    return response.data;
-  };
+export const updateUserLanguage = async (language: "en" | "kn" | "hi") => {
+  const { data } = await http.patch("/auth/me/language", { language });
+  return data.user as AuthUser;
+};
 
-export const deleteAuthority =
-  async (id: string) => {
-    const token =
-      localStorage.getItem("token");
+export const getAuthorities = async () => {
+  const { data } = await http.get("/auth/authorities");
+  return data as { success: boolean; data: AuthUser[] };
+};
 
-    const response =
-      await axios.delete(
-        `${API_URL}/auth/authorities/${id}`,
-        {
-          headers: {
-            Authorization:
-              `Bearer ${token}`,
-          },
-        }
-      );
+export const getUsers = async () => {
+  const { data } = await http.get("/auth/users");
+  return data as { success: boolean; data: AuthUser[] };
+};
 
-    return response.data;
-  };
-  export const createAuthority =
-  async (data: any) => {
-    const token =
-      localStorage.getItem("token");
+export const setAuthorityAvailability = async (id: string, available: boolean) => {
+  const { data } = await http.patch(`/auth/users/${id}/availability`, { available });
+  return data;
+};
 
-    const response =
-      await axios.post(
-        `${API_URL}/auth/register`,
-        data,
-        {
-          headers: {
-            Authorization:
-              `Bearer ${token}`,
-          },
-        }
-      );
+export const deleteAuthority = async (id: string) => {
+  const { data } = await http.delete(`/auth/authorities/${id}`);
+  return data;
+};
 
-    return response.data;
-  };
+export const createAuthority = async (
+  input: RegisterUser & { department: string },
+) => {
+  const { data } = await http.post("/auth/register", input);
+  return data;
+};

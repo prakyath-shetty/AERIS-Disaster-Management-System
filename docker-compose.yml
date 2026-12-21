@@ -1,0 +1,48 @@
+services:
+  mongodb:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - aeris-mongodb:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      PORT: 5000
+      MONGO_URI: mongodb://mongodb:27017/aeris
+      JWT_SECRET: ${JWT_SECRET:?Set a strong JWT_SECRET in .env before startup}
+      GEOAPIFY_API_KEY: ${GEOAPIFY_API_KEY:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:?Set OLLAMA_MODEL to a model installed in Ollama}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost}
+      SMS_WEBHOOK_SECRET: ${SMS_WEBHOOK_SECRET:-}
+      AERIS_ADMIN_EMAIL: ${AERIS_ADMIN_EMAIL:-}
+      AERIS_ADMIN_PASSWORD: ${AERIS_ADMIN_PASSWORD:-}
+      AERIS_ADMIN_PHONE: ${AERIS_ADMIN_PHONE:-}
+      AERIS_ADMIN_NAME: ${AERIS_ADMIN_NAME:-AERIS Administrator}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build:
+      context: ./client
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:5000/api}
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  aeris-mongodb:

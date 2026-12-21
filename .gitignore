@@ -1,49 +1,49 @@
-# Logs
-logs
+# Environment and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+.mvn/wrapper/maven-wrapper.jar
+
+# Node / frontend build output
+node_modules/
+dist/
+dist-ssr/
+build/
+coverage/
+*.tsbuildinfo
+
+# Local databases, logs, and diagnostics
 *.log
+logs/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+*.dump
+*.bson
 
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
+# Editors and operating systems
+.idea/
 .vscode/*
 !.vscode/extensions.json
-.idea
-.DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
-# dependencies
-node_modules/
-
-# env files
-.env
-.env.local
-
-# build folders
-dist/
-build/
-
-# logs
-logs
-*.log
-
-# vscode
-.vscode/
-
-# OS files
 .DS_Store
 Thumbs.db
 
-#.continue\agents
-.continue\agents
+# Local Copilot/Continue configuration
+.continue/agents/
 new-config.yaml

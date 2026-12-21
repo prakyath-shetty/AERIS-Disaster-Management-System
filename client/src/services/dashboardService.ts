@@ -1,14 +1,24 @@
-import axios from "axios";
+import http from "./http";
 
-const API_URL =
-  import.meta.env.VITE_API_URL;
+export const getDashboardStats = async () => {
+  const { data } = await http.get("/dashboard/stats");
+  return data.data;
+};
 
-export const getDashboardStats =
-  async () => {
-    const response =
-      await axios.get(
-        `${API_URL}/dashboard/stats`
-      );
+export const getNotifications = async () => {
+  const { data } = await http.get("/notifications");
+  return data.data as Array<{
+    id: string;
+    _id: string;
+    title: string;
+    message: string;
+    read: boolean;
+    createdAt: string;
+    incidentId?: string;
+  }>;
+};
 
-    return response.data.data;
-  };
+export const markNotificationRead = async (id: string) => {
+  const { data } = await http.patch(`/notifications/${id}/read`);
+  return data;
+};
