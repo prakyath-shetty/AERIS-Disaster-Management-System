@@ -1,6 +1,7 @@
 package com.aeris.config;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -8,7 +9,9 @@ import static org.mockito.Mockito.when;
 import com.aeris.repository.UserRepository;
 import com.aeris.security.JwtService;
 import io.jsonwebtoken.Claims;
+import java.security.Principal;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
@@ -37,12 +40,15 @@ class WebSocketConfigTest {
 
         StompHeaderAccessor connect = StompHeaderAccessor.create(StompCommand.CONNECT);
         connect.addNativeHeader("Authorization", "Bearer valid-token");
+        AtomicReference<Principal> connectedPrincipal = new AtomicReference<>();
+        connect.setUserChangeCallback(connectedPrincipal::set);
         Message<?> authenticatedConnect = intercept(connect);
         StompHeaderAccessor authenticatedAccessor =
             SimpMessageHeaderAccessor.getAccessor(authenticatedConnect, StompHeaderAccessor.class);
 
         assertNotNull(authenticatedAccessor);
         assertNotNull(authenticatedAccessor.getUser());
+        assertSame(authenticatedAccessor.getUser(), connectedPrincipal.get());
         StompHeaderAccessor subscribe = StompHeaderAccessor.create(StompCommand.SUBSCRIBE);
         subscribe.setDestination("/topic/incidents");
         subscribe.setUser(authenticatedAccessor.getUser());
@@ -95,6 +101,14 @@ class WebSocketConfigTest {
         assertNotNull(intercept(accessor));
     }
 
+    @Test
+    void citizensMaySubscribeToPersonalIncidentUpdates() {
+        StompHeaderAccessor accessor = subscription(
+            "/user/queue/incident-updates", "citizen-id", "ROLE_CITIZEN");
+
+        assertNotNull(intercept(accessor));
+    }
+
     private StompHeaderAccessor subscription(String destination, String userId, String role) {
         StompHeaderAccessor accessor = StompHeaderAccessor.create(StompCommand.SUBSCRIBE);
         accessor.setDestination(destination);
@@ -104,6 +118,7 @@ class WebSocketConfigTest {
     }
 
     private Message<?> intercept(StompHeaderAccessor accessor) {
+        accessor.setLeaveMutable(true);
         Message<?> message = MessageBuilder.createMessage("", accessor.getMessageHeaders());
         return config.stompSecurityInterceptor().preSend(message, channel);
     }

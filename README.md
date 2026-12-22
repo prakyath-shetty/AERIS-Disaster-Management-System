@@ -141,7 +141,7 @@ Run backend tests from `backend/`:
 .\mvnw.cmd test
 ```
 
-The current backend suite ran 25 tests: 24 passed and the live Ollama test was skipped because it is opt-in. The live test requires a running Ollama service and installed model. External geocoding, map tiles, SMS providers, and production MongoDB are not substitutes for isolated test environments.
+The current backend suite ran 26 tests: 25 passed and the live Ollama test was skipped because it is opt-in. The live test requires a running Ollama service and installed model. External geocoding, map tiles, SMS providers, and production MongoDB are not substitutes for isolated test environments.
 
 ## Security and operations
 

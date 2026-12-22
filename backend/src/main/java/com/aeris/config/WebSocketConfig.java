@@ -7,9 +7,9 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
-import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.messaging.simp.stomp.StompCommand;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.messaging.support.ChannelInterceptor;
@@ -53,13 +53,17 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
         return new ChannelInterceptor() {
             @Override
             public Message<?> preSend(Message<?> message, MessageChannel channel) {
-                StompHeaderAccessor accessor = StompHeaderAccessor.wrap(message);
+                StompHeaderAccessor accessor =
+                    SimpMessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
+                if (accessor == null) {
+                    throw new IllegalStateException("STOMP message is missing its header accessor");
+                }
                 if (StompCommand.SEND.equals(accessor.getCommand())) {
                     throw new AccessDeniedException("Client messages are not allowed");
                 }
                 if (StompCommand.CONNECT.equals(accessor.getCommand())) {
                     accessor.setUser(authenticate(accessor.getFirstNativeHeader("Authorization")));
-                    return MessageBuilder.createMessage(message.getPayload(), accessor.getMessageHeaders());
+                    return message;
                 }
                 if (StompCommand.SUBSCRIBE.equals(accessor.getCommand())) {
                     String destination = accessor.getDestination();
@@ -77,7 +81,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                     if (!broadcast && !personal) {
                         throw new AccessDeniedException("Subscription is not allowed");
                     }
-                    return MessageBuilder.createMessage(message.getPayload(), accessor.getMessageHeaders());
+                    return message;
                 }
                 return message;
             }

@@ -232,7 +232,7 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="ops-layout">
+    <div className="ops-layout ops-redesign">
       <aside className="ops-sidebar">
         <Link className="brand" to="/">
           <span className="brand-mark"><Siren size={19} /></span>

@@ -7,6 +7,8 @@ export type Coordinates = {
   longitude: number;
 };
 
+const DEFAULT_MAP_CENTER: [number, number] = [20.5937, 78.9629];
+
 interface LocationPickerProps {
   location: Coordinates | null;
   onChange: (location: Coordinates) => void;
@@ -16,11 +18,11 @@ export default function LocationPicker({ location, onChange }: LocationPickerPro
   const { t } = useLanguage();
   const center: [number, number] = location
     ? [location.latitude, location.longitude]
-    : [20, 0];
+    : DEFAULT_MAP_CENTER;
 
   return (
     <div className="location-picker">
-      <MapContainer center={center} zoom={location ? 13 : 2} scrollWheelZoom>
+      <MapContainer center={center} zoom={location ? 13 : 4} scrollWheelZoom>
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

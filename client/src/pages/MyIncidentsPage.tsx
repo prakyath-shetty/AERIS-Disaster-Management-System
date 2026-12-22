@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { Client } from "@stomp/stompjs";
-import SockJS from "sockjs-client";
 import { ArrowRight, Bell, Clock3, LogOut, MapPinned, RefreshCw, Siren } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import IncidentMap from "../components/IncidentMap";
 import LanguageSelect from "../components/LanguageSelect";
 import { useLanguage } from "../context/useLanguage";
+import { useCitizenIncidentUpdates } from "../hooks/useCitizenIncidentUpdates";
 import { getIncidentHistory, getMyIncidents } from "../services/incidentService";
 import type { Incident } from "../services/incidentService";
 
@@ -47,6 +46,8 @@ const MyIncidentsPage = () => {
     }
   }, []);
 
+  useCitizenIncidentUpdates(refresh);
+
   useEffect(() => {
     let active = true;
     void getMyIncidents().then((response) => {
@@ -75,23 +76,6 @@ const MyIncidentsPage = () => {
   }, [selectedId]);
 
   const history = historyRecord?.incidentId === selectedId ? historyRecord.events : [];
-
-  useEffect(() => {
-    const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-    const backendUrl = apiUrl.replace(/\/api\/?$/, "");
-    const token = localStorage.getItem("token");
-    const client = new Client({
-      webSocketFactory: () => new SockJS(`${backendUrl}/ws`),
-      connectHeaders: token ? { Authorization: `Bearer ${token}` } : {},
-      reconnectDelay: 5000,
-    });
-    client.onConnect = () => {
-      client.subscribe("/user/queue/incident-updates", () => { void refresh(); },
-        token ? { Authorization: `Bearer ${token}` } : {});
-    };
-    client.activate();
-    return () => { void client.deactivate(); };
-  }, [refresh]);
 
   const selected = incidents.find((incident) => incident._id === selectedId);
   const logout = () => {

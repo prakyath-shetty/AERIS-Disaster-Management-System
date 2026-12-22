@@ -17,12 +17,12 @@ AERIS is an integrated React/TypeScript frontend with a Java 21/Spring Boot back
 
 - `client`: `npm run build` — passed.
 - `client`: `npm run lint` — passed.
-- `backend`: `mvn test` — passed; 25 tests, 0 failures/errors, with the opt-in live Ollama test skipped in the normal suite (24 passed, 1 skipped).
+- `backend`: `mvn test` — passed; 26 tests, 0 failures/errors, with the opt-in live Ollama test skipped in the normal suite (25 passed, 1 skipped).
 - The HTTP/Mongo workflow integration test used a unique temporary database and a test-only administrator account; it verified health, login, citizen/authority registration, role restrictions, SOS duplicate merging, persisted reports, assignment/status/history/timeline, notifications, language preference, authority availability, and that a resolved incident does not absorb a new SOS. External enrichment was mocked for this test and is not counted as an external integration pass.
 - `OllamaAiServiceLiveTest` was run separately with the installed `qwen3.5:4b` model and a unique temporary MongoDB database. It verified asynchronous model analysis, schema validation, completion status, persistence/reload of the nested analysis record, and preservation of the original report category and description. External geocoding/resource lookups were mocked in this live-AI test.
 - Ollama unit tests cover valid structured responses, invalid responses, HTTP/service unavailability, and timeouts. Enrichment tests verify complete and unavailable states without overwriting citizen details.
 - Location-provider tests verify reverse-geocoding and resource JSON decoding through the application-configured mapper.
-- WebSocket interceptor tests verify that clients cannot publish STOMP messages, citizens cannot subscribe to authority broadcasts, and authorities can subscribe.
+- WebSocket tests verify that clients cannot publish STOMP messages, citizens cannot subscribe to authority broadcasts, and authorities can subscribe. Live authenticated citizen STOMP delivery was also verified locally using a synthetic report in the isolated test database.
 - Browser smoke checks covered the public home, SOS, citizen registration, authority login form, and unauthenticated dashboard redirect. English/Kannada/Hindi screens rendered; no horizontal overflow was found at 390, 768, and 1440 px. SOS submission remained disabled until location was provided.
 - Translation-key parity check — 168 keys present in English, Kannada, and Hindi.
 - `GET /api/health` returned HTTP 200 in the running workflow integration test. The local MongoDB instance was reachable and the workflow test confirmed persistence in its isolated database.
@@ -45,6 +45,6 @@ AERIS is an integrated React/TypeScript frontend with a Java 21/Spring Boot back
 - Geoapify requires `GEOAPIFY_API_KEY`; a real Geoapify request and Nominatim lookup were not verified. GPS permission and device coordinates were not exercised on a real device.
 - No production database or data migration was used. Set `MONGO_DATABASE` to the existing database name when deploying against existing data; the configured default is `aeris`.
 - SMS support is an authenticated inbound webhook endpoint, not an outbound SMS provider integration. Configure `SMS_WEBHOOK_SECRET` and a compatible external webhook sender to use it.
-- Authenticated workflows were verified through HTTP/Mongo integration tests, not fully driven through the browser UI. Real WebSocket connect/subscribe delivery, map tile/provider interactions, and production-like deployment were not exercised end to end.
+- Authenticated workflows were verified through HTTP/Mongo tests and direct STOMP delivery, not fully driven through the browser UI. Map tile/provider interactions and production-like deployment were not exercised end to end.
 - Docker container startup could not be verified because the Docker daemon was unavailable. No external Atlas, Geoapify, or SMS provider was exercised.
-- These results do not establish production readiness; external-provider, real-device, live-WebSocket, and container-runtime verification remain outstanding.
+- These results do not establish production readiness; external-provider, real-device, browser-driven authenticated workflow, and container-runtime verification remain outstanding.

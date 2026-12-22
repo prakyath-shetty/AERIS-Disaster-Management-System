@@ -92,7 +92,7 @@ const AuthoritiesPage = () => {
   })();
 
   return (
-    <div className="ops-layout">
+    <div className="ops-layout ops-redesign">
       <aside className="ops-sidebar">
         <Link className="brand" to="/dashboard">
           <span className="brand-mark"><Shield size={19} /></span>

@@ -31,8 +31,8 @@ const AdminLogin = () => {
   };
 
   return (
-    <main className="auth-page">
-      <div className="auth-card fade-up">
+    <main className="auth-page admin-auth-page">
+      <div className="auth-card admin-auth-card fade-up">
         <aside className="auth-aside">
           <Link className="brand" to="/" aria-label="AERIS home">
             <span className="brand-mark"><Siren size={20} /></span>
